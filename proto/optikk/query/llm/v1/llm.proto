@@ -1,0 +1,350 @@
+syntax = "proto3";
+
+package optikk.query.llm.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/llm/v1;llmv1";
+
+import "optikk/query/common/v1/common.proto";
+
+service LLMService {
+  rpc GetLLMOverview(optikk.query.common.v1.TimeRange) returns (OverviewResponse);
+  rpc GetLLMInsights(optikk.query.common.v1.TimeRange) returns (InsightsResponse);
+  rpc GetLLMModels(optikk.query.common.v1.TimeRange) returns (ModelsResponse);
+  rpc GetLLMScoresSummary(optikk.query.common.v1.TimeRange) returns (ScoresSummaryResponse);
+  rpc QueryLLMTraces(QueryLLMTracesRequest) returns (QueryLLMTracesResponse);
+  rpc GetLLMTrace(LLMTraceRequest) returns (TraceDetailResponse);
+  rpc GetLLMSpanIO(LLMSpanIORequest) returns (SpanIOResponse);
+}
+
+message OverviewWindow {
+  uint64 llm_spans = 1;
+  uint64 tool_spans = 2;
+  uint64 agent_spans = 3;
+  uint64 total_spans = 4;
+  uint64 error_spans = 5;
+  uint64 traces = 6;
+  uint64 input_tokens = 7;
+  uint64 output_tokens = 8;
+  optional double error_rate = 9;
+  optional double p50_ms = 10;
+  optional double p95_ms = 11;
+  optional double p99_ms = 12;
+  optional double agent_p50_ms = 13;
+  optional double agent_p95_ms = 14;
+  optional double agent_p99_ms = 15;
+  optional double cost = 16;
+  double known_cost = 17;
+  uint64 unpriced_rows = 18;
+}
+
+message OverviewSeries {
+  repeated int64 timestamps_ms = 1;
+  repeated uint64 llm_spans = 2;
+  repeated uint64 tool_spans = 3;
+  repeated uint64 input_tokens = 4;
+  repeated uint64 output_tokens = 5;
+  repeated optikk.query.common.v1.NullableDouble error_rate = 6;
+  repeated optikk.query.common.v1.NullableDouble p50_ms = 7;
+  repeated optikk.query.common.v1.NullableDouble p95_ms = 8;
+  repeated optikk.query.common.v1.NullableDouble p99_ms = 9;
+  repeated optikk.query.common.v1.NullableDouble agent_p95_ms = 10;
+  repeated optikk.query.common.v1.NullableDouble cost = 11;
+}
+
+message OverviewResponse {
+  OverviewWindow current = 1;
+  OverviewWindow previous = 2;
+  OverviewSeries series = 3;
+}
+
+message OperationBreakdown {
+  string operation = 1;
+  string vendor = 2;
+  uint64 calls = 3;
+  uint64 error_count = 4;
+  optional double error_rate = 5;
+  uint64 input_tokens = 6;
+  uint64 output_tokens = 7;
+  optional double p50_ms = 8;
+  optional double p95_ms = 9;
+  optional double p99_ms = 10;
+}
+
+message ToolInsight {
+  string tool_name = 1;
+  string service = 2;
+  uint64 calls = 3;
+  uint64 error_count = 4;
+  optional double error_rate = 5;
+  optional double p50_ms = 6;
+  optional double p95_ms = 7;
+  uint64 avg_result_bytes = 8;
+}
+
+message AgentInsight {
+  string agent_name = 1;
+  uint64 runs = 2;
+  uint64 error_count = 3;
+  optional double p50_ms = 4;
+  optional double p95_ms = 5;
+  optional double p99_ms = 6;
+  repeated string nodes = 7;
+  repeated string edges = 8;
+}
+
+message FinishReasonRow {
+  string reason = 1;
+  uint64 count = 2;
+  double avg_input_tokens = 3;
+  double avg_output_tokens = 4;
+}
+
+message StepInsight {
+  uint32 step = 1;
+  uint64 calls = 2;
+  double avg_input_tokens = 3;
+  double avg_output_tokens = 4;
+  double avg_duration_ms = 5;
+  optional double avg_tokens_per_sec = 6;
+}
+
+message LoopSummary {
+  uint64 total_traces = 1;
+  double avg_llm_calls_per_trace = 2;
+  optional double p95_llm_calls_per_trace = 3;
+  uint64 max_llm_calls_per_trace = 4;
+  double avg_tool_calls_per_trace = 5;
+  uint64 unique_prompts = 6;
+}
+
+message CallsBucket {
+  string bucket = 1;
+  uint64 traces = 2;
+}
+
+message PromptInsight {
+  string prompt_preview = 1;
+  uint64 traces = 2;
+  double avg_input_tokens = 3;
+  double avg_output_tokens = 4;
+  optional double total_cost = 5;
+  double avg_duration_ms = 6;
+  optional double error_rate = 7;
+}
+
+message LatencySplit {
+  uint64 traces = 1;
+  double avg_trace_ms = 2;
+  double avg_llm_ms = 3;
+  double avg_tool_ms = 4;
+  double avg_other_ms = 5;
+}
+
+message FeatureFlagInsight {
+  string flag_key = 1;
+  string variant = 2;
+  uint64 traces = 3;
+  double avg_duration_ms = 4;
+  double avg_tokens = 5;
+  optional double error_rate = 6;
+}
+
+message ModelDriftInsight {
+  string request_model = 1;
+  string response_model = 2;
+  uint64 calls = 3;
+}
+
+message IdentityInsight {
+  string id = 1;
+  uint64 traces = 2;
+  uint64 tokens = 3;
+  optional double cost = 4;
+  optional double error_rate = 5;
+  double avg_duration_ms = 6;
+}
+
+message InsightsResponse {
+  repeated OperationBreakdown operations = 1;
+  repeated ToolInsight tools = 2;
+  repeated AgentInsight agents = 3;
+  repeated FinishReasonRow finish_reasons = 4;
+  repeated StepInsight steps = 5;
+  LoopSummary loop_summary = 6;
+  repeated CallsBucket calls_histogram = 7;
+  repeated PromptInsight top_prompts = 8;
+  LatencySplit latency_split = 9;
+  repeated FeatureFlagInsight feature_flags = 10;
+  repeated ModelDriftInsight model_drift = 11;
+  repeated IdentityInsight top_users = 12;
+  repeated IdentityInsight top_sessions = 13;
+}
+
+message ModelUsage {
+  string model = 1;
+  string vendor = 2;
+  string provider = 3;
+  uint64 traces = 4;
+  uint64 llm_calls = 5;
+  uint64 error_count = 6;
+  optional double error_rate = 7;
+  uint64 input_tokens = 8;
+  uint64 output_tokens = 9;
+  optional double output_tokens_per_sec = 10;
+  optional double p50_ms = 11;
+  optional double p95_ms = 12;
+  optional double p99_ms = 13;
+  optional double cost = 14;
+}
+
+message ModelsResponse {
+  repeated ModelUsage items = 1;
+}
+
+message ScoreSummary {
+  string name = 1;
+  string data_type = 2;
+  uint64 count = 3;
+  optional double mean = 4;
+  optional double true_rate = 5;
+  map<string, uint64> categories = 6;
+}
+
+message ScoresSummaryResponse {
+  repeated ScoreSummary items = 1;
+}
+
+message TracePredicate {
+  string field = 1;
+  string op = 2;
+  repeated string values = 3;
+}
+
+message QueryLLMTracesRequest {
+  repeated TracePredicate predicates = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+  int32 limit = 4;
+  string cursor = 5;
+  repeated string services = 6;
+  repeated string vendors = 7;
+  repeated string models = 8;
+  string status = 9;
+  optional double min_duration_ms = 10;
+  optional double max_duration_ms = 11;
+}
+
+message TraceScore {
+  string span_id = 1;
+  string name = 2;
+  string data_type = 3;
+  double value = 4;
+  string string_value = 5;
+  string source = 6;
+  string comment = 7;
+}
+
+message LLMTrace {
+  string trace_id = 1;
+  int64 start_ms = 2;
+  double duration_ms = 3;
+  string service = 4;
+  string operation = 5;
+  string status = 6;
+  bool has_error = 7;
+  string level = 8;
+  string vendor = 9;
+  string model = 10;
+  string user_id = 11;
+  string session_id = 12;
+  repeated string tags = 13;
+  uint64 llm_calls = 14;
+  uint64 tool_calls = 15;
+  string prompt_preview = 16;
+  uint64 input_tokens = 17;
+  uint64 output_tokens = 18;
+  optional double cost = 19;
+  repeated TraceScore scores = 20;
+}
+
+message QueryLLMTracesResponse {
+  repeated LLMTrace results = 1;
+  optikk.query.common.v1.PageInfo page_info = 2;
+}
+
+message LLMTraceRequest {
+  string trace_id = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+}
+
+message LLMSpanEvent {
+  string name = 1;
+  int64 timestamp_ms = 2;
+  map<string, string> attributes = 3;
+}
+
+message LLMSpan {
+  string span_id = 1;
+  string parent_span_id = 2;
+  string name = 3;
+  string service = 4;
+  string operation = 5;
+  string span_kind = 6;
+  string vendor = 7;
+  string model = 8;
+  string response_model = 9;
+  int64 start_ms = 10;
+  double duration_ms = 11;
+  bool has_error = 12;
+  string status_message = 13;
+  string exception_type = 14;
+  string exception_message = 15;
+  string exception_stacktrace = 16;
+  uint64 input_tokens = 17;
+  uint64 output_tokens = 18;
+  optional double cost = 19;
+  repeated string tags = 20;
+  string prompt_name = 21;
+  uint32 prompt_version = 22;
+  string prompt = 23;
+  string completion = 24;
+  bool prompt_truncated = 25;
+  bool completion_truncated = 26;
+  map<string, string> attributes = 27;
+  repeated LLMSpanEvent events = 28;
+}
+
+message TraceDetailResponse {
+  string trace_id = 1;
+  string name = 2;
+  string service = 3;
+  string environment = 4;
+  string user_id = 5;
+  string session_id = 6;
+  string release = 7;
+  int64 start_ms = 8;
+  double duration_ms = 9;
+  bool has_error = 10;
+  string prompt = 11;
+  string output = 12;
+  uint64 input_tokens = 13;
+  uint64 output_tokens = 14;
+  optional double cost = 15;
+  repeated LLMSpan spans = 16;
+  repeated TraceScore scores = 17;
+}
+
+message LLMSpanIORequest {
+  string trace_id = 1;
+  string span_id = 2;
+  int64 start_ms = 3;
+  int64 end_ms = 4;
+}
+
+message SpanIOResponse {
+  string trace_id = 1;
+  string span_id = 2;
+  string prompt = 3;
+  string completion = 4;
+}

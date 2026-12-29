@@ -1,0 +1,127 @@
+syntax = "proto3";
+
+package optikk.query.logs.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/logs/v1;logsv1";
+
+import "optikk/query/common/v1/common.proto";
+
+service LogsService {
+  rpc QueryLogs(QueryLogsRequest) returns (QueryLogsResponse);
+  rpc GetLogFacets(LogFilters) returns (LogFacets);
+  rpc GetLogSummary(LogFilters) returns (LogSummary);
+  rpc GetLogTrend(LogFilters) returns (LogTrendResponse);
+  rpc SuggestLogs(optikk.query.common.v1.SuggestRequest) returns (optikk.query.common.v1.SuggestionsResponse);
+  rpc GetLogsByTrace(GetLogsByTraceRequest) returns (LogsListResponse);
+  rpc GetLog(GetLogRequest) returns (Log);
+  rpc TailLogs(TailLogsRequest) returns (stream TailLogsEvent);
+}
+
+message LogFilters {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  repeated string services = 3;
+  repeated string hosts = 4;
+  repeated string pods = 5;
+  repeated string containers = 6;
+  repeated string environments = 7;
+  repeated string severities = 8;
+  string trace_id = 9;
+  string span_id = 10;
+  string search = 11;
+  repeated string exclude_services = 12;
+  repeated string exclude_hosts = 13;
+  repeated string exclude_severities = 14;
+  repeated optikk.query.common.v1.AttributeFilter attributes = 15;
+}
+
+message QueryLogsRequest {
+  LogFilters filters = 1;
+  int32 limit = 2;
+  string cursor = 3;
+}
+
+message Log {
+  string id = 1;
+  int64 timestamp_ms = 2;
+  int64 observed_timestamp_ms = 3;
+  string severity_text = 4;
+  uint32 severity_number = 5;
+  uint32 severity_bucket = 6;
+  string body = 7;
+  string trace_id = 8;
+  string span_id = 9;
+  uint32 trace_flags = 10;
+  string service = 11;
+  string host = 12;
+  string pod = 13;
+  string container = 14;
+  string environment = 15;
+  map<string, string> attributes_string = 16;
+  map<string, double> attributes_number = 17;
+  map<string, bool> attributes_bool = 18;
+  string scope_name = 19;
+  string scope_version = 20;
+}
+
+message QueryLogsResponse {
+  repeated Log results = 1;
+  optikk.query.common.v1.PageInfo page_info = 2;
+}
+
+message LogsListResponse {
+  repeated Log items = 1;
+}
+
+message LogFacets {
+  repeated string severity = 1;
+  repeated optikk.query.common.v1.FacetBucket service = 2;
+  repeated optikk.query.common.v1.FacetBucket host = 3;
+  repeated optikk.query.common.v1.FacetBucket pod = 4;
+  repeated optikk.query.common.v1.FacetBucket environment = 5;
+}
+
+message LogSummary {
+  uint64 total = 1;
+  uint64 errors = 2;
+  uint64 warns = 3;
+}
+
+message LogTrendBucket {
+  int64 time_bucket_ms = 1;
+  uint64 total = 2;
+  uint64 error = 3;
+  uint64 warn = 4;
+  uint64 info = 5;
+  uint64 debug = 6;
+  uint64 unset = 7;
+}
+
+message LogTrendResponse {
+  repeated LogTrendBucket items = 1;
+}
+
+message GetLogsByTraceRequest {
+  string trace_id = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+  int32 limit = 4;
+}
+
+message GetLogRequest {
+  string id = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+}
+
+message TailLogsRequest {
+  LogFilters filters = 1;
+  string resume_cursor = 2;
+  int32 poll_interval_ms = 3;
+}
+
+message TailLogsEvent {
+  Log log = 1;
+  string cursor = 2;
+  bool heartbeat = 3;
+}

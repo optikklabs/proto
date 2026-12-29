@@ -1,0 +1,192 @@
+syntax = "proto3";
+
+package optikk.query.infra.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/infra/v1;infrav1";
+
+import "optikk/query/common/v1/common.proto";
+
+service InfrastructureService {
+  rpc ListHosts(ListHostsRequest) returns (ListHostsResponse);
+  rpc GetHostOverview(HostRequest) returns (HostOverview);
+  rpc GetHostSeries(HostSeriesRequest) returns (SeriesResponse);
+  rpc ListFleetPods(ListFleetPodsRequest) returns (ListFleetPodsResponse);
+  rpc GetPodOverview(PodRequest) returns (PodOverview);
+  rpc GetPodSeries(PodSeriesRequest) returns (SeriesResponse);
+  rpc ListNodes(optikk.query.common.v1.TimeRange) returns (ListNodesResponse);
+  rpc GetNodesSummary(optikk.query.common.v1.TimeRange) returns (InfraNodeSummary);
+  rpc GetNodeServices(HostRequest) returns (InfraNodeServicesResponse);
+  rpc GetCPUAvg(optikk.query.common.v1.TimeRange) returns (MetricValue);
+  rpc GetMemoryAvg(optikk.query.common.v1.TimeRange) returns (MetricValue);
+}
+
+message MetricValue {
+  optional double value = 1;
+}
+
+message SeriesPoint {
+  int64 time_bucket_ms = 1;
+  string series = 2;
+  double value = 3;
+}
+
+message SeriesResponse {
+  repeated SeriesPoint items = 1;
+}
+
+message ListHostsRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string service = 3;
+}
+
+message Host {
+  string host = 1;
+  string subsystem = 2;
+  optional double cpu = 3;
+  optional double mem = 4;
+  optional double disk = 5;
+  optional double saturation = 6;
+  string tone = 7;
+  string zone = 8;
+  optional double rps = 9;
+  optional double error_rate = 10;
+  optional double p99_ms = 11;
+  string status = 12;
+  optional int64 last_seen_ms = 13;
+  int64 request_count = 14;
+  int64 error_count = 15;
+}
+
+message ListHostsResponse {
+  repeated Host items = 1;
+}
+
+message HostRequest {
+  string host = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+}
+
+message HostSeriesRequest {
+  string host = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+  string metric = 4;
+}
+
+message HostAbout {
+  string os_type = 1;
+  string os_description = 2;
+  string arch = 3;
+  string host_id = 4;
+  string cloud_provider = 5;
+  string cloud_platform = 6;
+  string cloud_region = 7;
+  string cloud_zone = 8;
+  string k8s_node_name = 9;
+}
+
+message HostOverview {
+  string host = 1;
+  optional int64 last_seen_ms = 2;
+  repeated string environments = 3;
+  repeated string namespaces = 4;
+  optional double cpu_pct = 5;
+  optional double memory_pct = 6;
+  optional double disk_pct = 7;
+  optional double load_1m = 8;
+  optional double load_5m = 9;
+  optional double load_15m = 10;
+  optional double process_count = 11;
+  repeated string available_metrics = 12;
+  HostAbout about = 13;
+}
+
+message ListFleetPodsRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string host = 3;
+}
+
+message FleetPod {
+  string pod = 1;
+  string host = 2;
+  repeated string services = 3;
+  int64 request_count = 4;
+  int64 error_count = 5;
+  optional double error_rate = 6;
+  optional double avg_ms = 7;
+  double p95_ms = 8;
+  int64 last_seen_ms = 9;
+}
+
+message ListFleetPodsResponse {
+  repeated FleetPod items = 1;
+}
+
+message PodRequest {
+  string pod = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+}
+
+message PodSeriesRequest {
+  string pod = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+  string metric = 4;
+}
+
+message PodOverview {
+  string pod = 1;
+  string host = 2;
+  optional int64 last_seen_ms = 3;
+  repeated string containers = 4;
+  repeated string services = 5;
+  repeated string environments = 6;
+  repeated string namespaces = 7;
+  int64 request_count = 8;
+  int64 error_count = 9;
+  optional double error_rate = 10;
+  optional double avg_ms = 11;
+  optional double p95_ms = 12;
+  repeated string available_metrics = 13;
+}
+
+message InfraNode {
+  string host = 1;
+  int64 pod_count = 2;
+  repeated string services = 3;
+  int64 request_count = 4;
+  int64 error_count = 5;
+  optional double error_rate = 6;
+  optional double avg_ms = 7;
+  double p95_ms = 8;
+  int64 last_seen_ms = 9;
+}
+
+message ListNodesResponse {
+  repeated InfraNode items = 1;
+}
+
+message InfraNodeSummary {
+  int64 healthy_nodes = 1;
+  int64 degraded_nodes = 2;
+  int64 unhealthy_nodes = 3;
+  int64 total_pods = 4;
+}
+
+message InfraNodeService {
+  string service = 1;
+  int64 request_count = 2;
+  int64 error_count = 3;
+  optional double error_rate = 4;
+  optional double avg_ms = 5;
+  double p95_ms = 6;
+  int64 pod_count = 7;
+}
+
+message InfraNodeServicesResponse {
+  repeated InfraNodeService items = 1;
+}

@@ -1,0 +1,254 @@
+syntax = "proto3";
+
+package optikk.query.traces.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/traces/v1;tracesv1";
+
+import "optikk/query/common/v1/common.proto";
+
+service TracesService {
+  rpc QueryTraces(QueryTracesRequest) returns (QueryTracesResponse);
+  rpc GetTraceFacets(TraceFilters) returns (TraceFacets);
+  rpc GetTraceTrend(TraceFilters) returns (TraceTrendResponse);
+  rpc SuggestTraces(optikk.query.common.v1.SuggestRequest) returns (optikk.query.common.v1.SuggestionsResponse);
+  rpc GetTrace(GetTraceRequest) returns (TraceDetail);
+  rpc GetSpanEvents(GetTraceRequest) returns (SpanEventsResponse);
+  rpc GetSpanAttributes(GetSpanAttributesRequest) returns (SpanAttributes);
+  rpc GetRelatedTraces(GetRelatedTracesRequest) returns (RelatedTracesResponse);
+  rpc TailTraces(TailTracesRequest) returns (stream TailTracesEvent);
+}
+
+message TraceFilters {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  repeated string services = 3;
+  repeated string service_versions = 4;
+  repeated string operations = 5;
+  repeated string span_kinds = 6;
+  repeated string http_methods = 7;
+  repeated string http_statuses = 8;
+  repeated string statuses = 9;
+  repeated string environments = 10;
+  repeated string peer_services = 11;
+  repeated string exception_types = 12;
+  string trace_id = 13;
+  optional double min_duration_ms = 14;
+  optional double max_duration_ms = 15;
+  optional bool has_error = 16;
+  repeated string exclude_services = 17;
+  repeated string exclude_statuses = 18;
+  string search = 19;
+  string message = 20;
+  repeated optikk.query.common.v1.AttributeFilter attributes = 21;
+}
+
+message QueryTracesRequest {
+  TraceFilters filters = 1;
+  int32 limit = 2;
+  string cursor = 3;
+}
+
+message Trace {
+  bool incomplete = 1;
+  string trace_id = 2;
+  int64 start_ms = 3;
+  int64 end_ms = 4;
+  double duration_ms = 5;
+  string root_service = 6;
+  string root_operation = 7;
+  string root_status = 8;
+  string root_http_method = 9;
+  string root_http_status = 10;
+  string root_endpoint = 11;
+  string environment = 12;
+  uint32 span_count = 13;
+  bool has_error = 14;
+  uint32 error_count = 15;
+  repeated string service_set = 16;
+}
+
+message QueryTracesResponse {
+  repeated Trace results = 1;
+  optikk.query.common.v1.PageInfo page_info = 2;
+}
+
+message TraceFacets {
+  repeated optikk.query.common.v1.FacetBucket service = 1;
+  repeated optikk.query.common.v1.FacetBucket operation = 2;
+  repeated optikk.query.common.v1.FacetBucket http_method = 3;
+  repeated optikk.query.common.v1.FacetBucket http_status = 4;
+  repeated optikk.query.common.v1.FacetBucket status = 5;
+}
+
+message TraceTrendBucket {
+  int64 time_bucket_ms = 1;
+  uint64 total = 2;
+  uint64 errors = 3;
+}
+
+message TraceTrendResponse {
+  repeated TraceTrendBucket items = 1;
+}
+
+message GetTraceRequest {
+  string trace_id = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+}
+
+message GetSpanAttributesRequest {
+  string trace_id = 1;
+  string span_id = 2;
+  int64 start_ms = 3;
+  int64 end_ms = 4;
+}
+
+message GetRelatedTracesRequest {
+  string trace_id = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+  string service = 4;
+  string operation = 5;
+  int32 limit = 6;
+}
+
+message TraceSummary {
+  string trace_id = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+  double duration_ms = 4;
+  string root_service = 5;
+  string root_operation = 6;
+  string root_status = 7;
+  string root_http_method = 8;
+  string root_http_status = 9;
+  uint32 span_count = 10;
+  bool has_error = 11;
+  uint32 error_count = 12;
+  repeated string service_set = 13;
+  bool truncated = 14;
+  bool root_missing = 15;
+}
+
+message SpanListItem {
+  double start_offset_ms = 1;
+  string span_id = 2;
+  string parent_span_id = 3;
+  string trace_id = 4;
+  string service = 5;
+  string operation = 6;
+  string span_kind = 7;
+  string status = 8;
+  string status_message = 9;
+  string http_method = 10;
+  optional uint32 http_status = 11;
+  bool has_error = 12;
+  double duration_ms = 13;
+  int64 start_ms = 14;
+}
+
+message CriticalPathSpan {
+  string span_id = 1;
+  string operation = 2;
+  string service = 3;
+  double duration_ms = 4;
+  double self_ms = 5;
+}
+
+message ErrorPathSpan {
+  string span_id = 1;
+  string parent_span_id = 2;
+  string operation = 3;
+  string service = 4;
+  string status = 5;
+  string status_message = 6;
+  int64 start_ms = 7;
+  double duration_ms = 8;
+}
+
+message TraceErrorSpan {
+  string span_id = 1;
+  string service = 2;
+  string operation = 3;
+  string exception_message = 4;
+  string status_message = 5;
+  int64 start_ms = 6;
+  double duration_ms = 7;
+}
+
+message TraceErrorGroup {
+  string exception_type = 1;
+  int32 count = 2;
+  repeated TraceErrorSpan spans = 3;
+}
+
+message TraceDetail {
+  TraceSummary summary = 1;
+  repeated SpanListItem spans = 2;
+  repeated CriticalPathSpan critical_path = 3;
+  repeated ErrorPathSpan error_path = 4;
+  optikk.query.common.v1.TopologyResponse service_map = 5;
+  repeated TraceErrorGroup errors = 6;
+}
+
+message SpanEvent {
+  string span_id = 1;
+  string trace_id = 2;
+  string event_name = 3;
+  int64 timestamp_ms = 4;
+  string attributes = 5;
+}
+
+message SpanEventsResponse {
+  repeated SpanEvent items = 1;
+}
+
+message SpanLink {
+  string trace_id = 1;
+  string span_id = 2;
+  string trace_state = 3;
+  map<string, string> attributes = 4;
+}
+
+message SpanAttributes {
+  string span_id = 1;
+  string trace_id = 2;
+  string operation = 3;
+  string service = 4;
+  map<string, string> attributes_string = 5;
+  map<string, string> resource_attributes = 6;
+  string exception_type = 7;
+  string exception_message = 8;
+  string exception_stacktrace = 9;
+  string db_system = 10;
+  string db_name = 11;
+  string db_statement = 12;
+  string db_statement_normalized = 13;
+  repeated SpanLink links = 14;
+}
+
+message RelatedTrace {
+  string trace_id = 1;
+  string span_id = 2;
+  string operation = 3;
+  string service = 4;
+  double duration_ms = 5;
+  string status = 6;
+  int64 start_ms = 7;
+}
+
+message RelatedTracesResponse {
+  repeated RelatedTrace items = 1;
+}
+
+message TailTracesRequest {
+  TraceFilters filters = 1;
+  string resume_cursor = 2;
+  int32 poll_interval_ms = 3;
+}
+
+message TailTracesEvent {
+  Trace trace = 1;
+  string cursor = 2;
+  bool heartbeat = 3;
+}

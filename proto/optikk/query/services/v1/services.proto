@@ -1,0 +1,201 @@
+syntax = "proto3";
+
+package optikk.query.services.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/services/v1;servicesv1";
+
+import "optikk/query/common/v1/common.proto";
+
+service ServicesService {
+  rpc GetTopology(TopologyRequest) returns (optikk.query.common.v1.TopologyResponse);
+  rpc GetFleetOverview(ServiceRangeRequest) returns (FleetOverviewResponse);
+  rpc GetServiceSummary(ServiceRangeRequest) returns (ServiceSummaryResponse);
+  rpc GetTopEndpoints(ServicePageRequest) returns (PaginatedEndpointsResponse);
+  rpc GetTopDBQueries(ServicePageRequest) returns (PaginatedDBQueriesResponse);
+  rpc GetOperationBaseline(OperationBaselineRequest) returns (OperationBaselineResponse);
+  rpc GetRedByEndpoint(ServicePageRequest) returns (EndpointRateSeriesResponse);
+  rpc GetRequestRate(ServiceRangeRequest) returns (RequestRateSeriesResponse);
+  rpc GetRequestAndErrorRate(ServiceRangeRequest) returns (ServicePerformanceResponse);
+  rpc GetLatencyPercentilesTimeseries(ServiceRangeRequest) returns (LatencyPercentilesResponse);
+  rpc GetSaturationTimeseries(ServiceRangeRequest) returns (SaturationTimeseriesResponse);
+  rpc GetStatusTimeseries(ServiceRangeRequest) returns (StatusTimeseriesResponse);
+}
+
+message TopologyRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string service = 3;
+}
+
+message ServiceRangeRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  repeated string services = 3;
+}
+
+message ServicePageRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  repeated string services = 3;
+  int32 limit = 4;
+  string cursor = 5;
+}
+
+message OperationBaselineRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string service = 3;
+  string operation = 4;
+}
+
+message ServiceREDMetric {
+  string service = 1;
+  int64 request_count = 2;
+  int64 error_count = 3;
+  optional double p50_ms = 4;
+  optional double p95_ms = 5;
+  optional double p99_ms = 6;
+  string version = 7;
+  string environment = 8;
+  uint64 instances = 9;
+}
+
+message FleetOverviewResponse {
+  repeated ServiceREDMetric services = 1;
+}
+
+message ServiceSummaryResponse {
+  string service = 1;
+  int64 request_count = 2;
+  int64 error_count = 3;
+  double rps = 4;
+  optional double error_rate = 5;
+  optional double p50_ms = 6;
+  optional double p95_ms = 7;
+  optional double p99_ms = 8;
+  optional double cpu_utilization = 9;
+  optional double memory_utilization = 10;
+  optional double disk_utilization = 11;
+}
+
+message TopEndpoint {
+  string operation = 1;
+  string service = 2;
+  string span_kind = 3;
+  string http_route = 4;
+  string http_method = 5;
+  string rpc_system = 6;
+  double rps = 7;
+  optional double error_rate = 8;
+  int64 error_count = 9;
+  int64 total_count = 10;
+  optional double p50_ms = 11;
+  optional double p95_ms = 12;
+  optional double p99_ms = 13;
+}
+
+message PaginatedEndpointsResponse {
+  repeated TopEndpoint results = 1;
+  optikk.query.common.v1.PageInfo page_info = 2;
+}
+
+message TopDBQuery {
+  string operation = 1;
+  string service = 2;
+  string db_system = 3;
+  double rps = 4;
+  optional double error_rate = 5;
+  int64 error_count = 6;
+  int64 total_count = 7;
+  optional double p50_ms = 8;
+  optional double p95_ms = 9;
+  optional double p99_ms = 10;
+}
+
+message PaginatedDBQueriesResponse {
+  repeated TopDBQuery results = 1;
+  optikk.query.common.v1.PageInfo page_info = 2;
+}
+
+message OperationBaselineResponse {
+  string service = 1;
+  string operation = 2;
+  optional double p50_ms = 3;
+  optional double p95_ms = 4;
+  optional double p99_ms = 5;
+  int64 span_count = 6;
+}
+
+message EndpointRateTotals {
+  repeated double rps = 1;
+  repeated uint64 request_count = 2;
+  repeated optikk.query.common.v1.NullableDouble error_rate = 3;
+}
+
+message EndpointRateEntry {
+  string operation = 1;
+  repeated double rps = 2;
+  repeated uint64 request_count = 3;
+  repeated optikk.query.common.v1.NullableDouble error_rate = 4;
+  repeated optikk.query.common.v1.NullableDouble p99_ms = 5;
+}
+
+message EndpointRateSeriesResponse {
+  repeated int64 timestamps_ms = 1;
+  repeated EndpointRateEntry series = 2;
+  EndpointRateTotals totals = 3;
+}
+
+message RequestRateEntry {
+  string service = 1;
+  repeated double rps = 2;
+}
+
+message RequestRateSeriesResponse {
+  repeated int64 timestamps_ms = 1;
+  repeated RequestRateEntry series = 2;
+}
+
+message ServicePerformancePoint {
+  int64 timestamp_ms = 1;
+  double rps = 2;
+  uint64 request_count = 3;
+  uint64 error_count = 4;
+  optional double error_rate = 5;
+}
+
+message ServicePerformanceResponse {
+  repeated ServicePerformancePoint items = 1;
+}
+
+message LatencyPercentilesPoint {
+  int64 timestamp_ms = 1;
+  optional double p50_ms = 2;
+  optional double p95_ms = 3;
+  optional double p99_ms = 4;
+}
+
+message LatencyPercentilesResponse {
+  repeated LatencyPercentilesPoint items = 1;
+}
+
+message SaturationTimeSeriesPoint {
+  int64 timestamp_ms = 1;
+  optional double value = 2;
+}
+
+message SaturationTimeseriesResponse {
+  repeated SaturationTimeSeriesPoint items = 1;
+}
+
+message StatusTimeSeriesPoint {
+  int64 timestamp_ms = 1;
+  double status_2xx = 2;
+  double status_4xx = 3;
+  double status_5xx = 4;
+  double status_other = 5;
+}
+
+message StatusTimeseriesResponse {
+  repeated StatusTimeSeriesPoint items = 1;
+}

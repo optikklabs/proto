@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package optikk.query.metrics.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/metrics/v1;metricsv1";
+
+import "optikk/query/common/v1/common.proto";
+
+service MetricsService {
+  rpc ListMetricNames(ListMetricNamesRequest) returns (MetricNamesResponse);
+  rpc ListMetricTags(ListMetricTagsRequest) returns (MetricTagsResponse);
+  rpc QueryMetrics(QueryMetricsRequest) returns (QueryMetricsResponse);
+}
+
+message ListMetricNamesRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string search = 3;
+}
+
+message MetricNameEntry {
+  bool incompatible = 1;
+  string name = 2;
+  string type = 3;
+  string unit = 4;
+  string description = 5;
+  string temporality = 6;
+  bool is_monotonic = 7;
+}
+
+message MetricNamesResponse {
+  repeated MetricNameEntry items = 1;
+}
+
+message ListMetricTagsRequest {
+  string metric_name = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+  string tag_key = 4;
+}
+
+message TagEntry {
+  string key = 1;
+  repeated string values = 2;
+}
+
+message MetricTagsResponse {
+  repeated TagEntry items = 1;
+}
+
+message MetricFilter {
+  string key = 1;
+  string operator = 2;
+  repeated string values = 3;
+}
+
+message MetricQuery {
+  string id = 1;
+  string aggregation = 2;
+  string metric_name = 3;
+  repeated MetricFilter where = 4;
+  repeated string group_by = 5;
+}
+
+message QueryMetricsRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string step = 3;
+  repeated MetricQuery queries = 4;
+}
+
+message MetricSeries {
+  map<string, string> tags = 1;
+  repeated optikk.query.common.v1.NullableDouble values = 2;
+}
+
+message MetricQueryResult {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  repeated int64 timestamps_ms = 3;
+  repeated MetricSeries series = 4;
+}
+
+message QueryMetricsResponse {
+  map<string, MetricQueryResult> results = 1;
+}

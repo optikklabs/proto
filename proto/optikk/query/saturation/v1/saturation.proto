@@ -1,0 +1,309 @@
+syntax = "proto3";
+
+package optikk.query.saturation.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/saturation/v1;saturationv1";
+
+import "optikk/query/common/v1/common.proto";
+
+service SaturationService {
+  rpc ListDatastoreSystems(optikk.query.common.v1.TimeRange) returns (DatastoreSystemsResponse);
+  rpc GetDBLatencyBySystem(DBFilteredRangeRequest) returns (DBLatencyBySystemResponse);
+  rpc QueryDBQueries(QueryDBQueriesRequest) returns (QueryDBQueriesResponse);
+  rpc GetDBQueryCatalogue(DBCatalogueRequest) returns (DBQueryCatalogueResponse);
+  rpc GetDBQuerySeries(DBSeriesRequest) returns (DBQuerySeriesResponse);
+  rpc GetDBQuerySummary(DBQueryDetailRequest) returns (DBQuerySummaryResponse);
+  rpc GetDBQueryTimeseries(DBQueryDetailRequest) returns (DBQueryTimeseriesResponse);
+  rpc GetDBQueryExecutions(DBQueryDetailRequest) returns (DBQueryExecutionsResponse);
+  rpc GetKafkaTopology(KafkaTopologyRequest) returns (KafkaTopologyResponse);
+  rpc GetKafkaTopicThroughput(KafkaTopicRequest) returns (KafkaTopicThroughputResponse);
+  rpc GetKafkaGroupPartitions(KafkaGroupRequest) returns (KafkaGroupPartitionsResponse);
+  rpc GetKafkaClients(optikk.query.common.v1.TimeRange) returns (KafkaClientsResponse);
+}
+
+message DatastoreSystem {
+  string system = 1;
+  string category = 2;
+  int64 query_count = 3;
+  double avg_ms = 4;
+  double p95_ms = 5;
+  optional double error_rate = 6;
+  int64 active_connections = 7;
+  int64 last_seen_ms = 8;
+}
+
+message DatastoreSystemsResponse {
+  repeated DatastoreSystem items = 1;
+}
+
+message DBFilteredRangeRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string service = 3;
+  string db_system = 4;
+}
+
+message DBLatencyTimeSeries {
+  int64 time_bucket_ms = 1;
+  string group_by = 2;
+  optional double p50_ms = 3;
+  optional double p95_ms = 4;
+  optional double p99_ms = 5;
+}
+
+message DBLatencyBySystemResponse {
+  repeated DBLatencyTimeSeries items = 1;
+}
+
+message QueryDBQueriesRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  int32 limit = 3;
+  string cursor = 4;
+  repeated string db_systems = 5;
+  repeated string collections = 6;
+  repeated string services = 7;
+  string query_text = 8;
+  optional uint64 min_call_count = 9;
+  optional uint64 max_call_count = 10;
+  optional uint64 min_error_count = 11;
+  optional uint64 max_error_count = 12;
+  optional double min_p50_ms = 13;
+  optional double max_p50_ms = 14;
+  optional double min_p95_ms = 15;
+  optional double max_p95_ms = 16;
+  optional double min_p99_ms = 17;
+  optional double max_p99_ms = 18;
+}
+
+message SlowQueryPattern {
+  string query_hash = 1;
+  string query_text = 2;
+  string db_system = 3;
+  string collection_name = 4;
+  optional double p50_ms = 5;
+  optional double p95_ms = 6;
+  optional double p99_ms = 7;
+  int64 call_count = 8;
+  int64 error_count = 9;
+}
+
+message QueryDBQueriesResponse {
+  repeated SlowQueryPattern results = 1;
+  optikk.query.common.v1.PageInfo page_info = 2;
+}
+
+message DBCatalogueRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string db_system = 3;
+}
+
+message DBQueryCollection {
+  string name = 1;
+  int64 query_count = 2;
+  int64 call_count = 3;
+  optional double p95_ms = 4;
+  optional double p99_ms = 5;
+}
+
+message DBQueryOption {
+  string query_hash = 1;
+  string query_label = 2;
+  string collection_name = 3;
+  int64 call_count = 4;
+  optional double p95_ms = 5;
+  optional double p99_ms = 6;
+}
+
+message DBQueryCatalogueResponse {
+  repeated DBQueryCollection collections = 1;
+  repeated DBQueryOption queries = 2;
+  int64 total_queries = 3;
+  bool truncated = 4;
+}
+
+message DBSeriesRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string db_system = 3;
+  string collection = 4;
+  string query_hash = 5;
+  int32 limit = 6;
+}
+
+message DBQueryPerfPoint {
+  int64 time_bucket_ms = 1;
+  optional double p50_ms = 2;
+  optional double p95_ms = 3;
+  optional double p99_ms = 4;
+  double ops_per_sec = 5;
+}
+
+message DBQueryPerfSeries {
+  string query_hash = 1;
+  string query_label = 2;
+  string collection_name = 3;
+  int64 call_count = 4;
+  repeated DBQueryPerfPoint points = 5;
+}
+
+message DBQuerySeriesResponse {
+  int64 bucket_size_seconds = 1;
+  repeated DBQueryPerfSeries series = 2;
+  bool truncated = 3;
+}
+
+message DBQueryDetailRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string query_hash = 3;
+  string service = 4;
+  string db_system = 5;
+  int32 limit = 6;
+}
+
+message DBServiceCalls {
+  string service = 1;
+  int64 call_count = 2;
+}
+
+message DBQuerySummaryResponse {
+  string query_hash = 1;
+  string query_text = 2;
+  string db_system = 3;
+  string collection_name = 4;
+  string operation = 5;
+  int64 call_count = 6;
+  int64 error_count = 7;
+  optional double p50_ms = 8;
+  optional double p95_ms = 9;
+  optional double p99_ms = 10;
+  double avg_ms = 11;
+  double total_time_ms = 12;
+  optional double avg_rows = 13;
+  repeated DBServiceCalls services = 14;
+}
+
+message DBQueryTimeseriesPoint {
+  int64 time_bucket_ms = 1;
+  int64 call_count = 2;
+  int64 error_count = 3;
+  optional double avg_ms = 4;
+  optional double p99_ms = 5;
+}
+
+message DBQueryTimeseriesResponse {
+  repeated DBQueryTimeseriesPoint items = 1;
+}
+
+message DBQueryExecution {
+  int64 timestamp_ms = 1;
+  string trace_id = 2;
+  string span_id = 3;
+  double duration_ms = 4;
+  bool is_error = 5;
+  string service = 6;
+  string host = 7;
+  optional double rows = 8;
+}
+
+message DBQueryExecutionsResponse {
+  repeated DBQueryExecution items = 1;
+}
+
+message KafkaTopologyRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  repeated string services = 3;
+}
+
+message KafkaProducerNode {
+  string service = 1;
+  double rate_per_sec = 2;
+  optional double error_rate = 3;
+  optional double p50_ms = 4;
+  optional double p95_ms = 5;
+  optional double p99_ms = 6;
+}
+
+message KafkaTopicNode {
+  string topic = 1;
+  double rate_per_sec = 2;
+  int32 producer_count = 3;
+  int32 consumer_group_count = 4;
+}
+
+message KafkaConsumerNode {
+  string service = 1;
+  string group = 2;
+  double rate_per_sec = 3;
+  optional double error_rate = 4;
+  optional double p50_ms = 5;
+  optional double p95_ms = 6;
+  optional double p99_ms = 7;
+}
+
+message KafkaStreamEdge {
+  string source = 1;
+  string target = 2;
+  string kind = 3;
+  double rate_per_sec = 4;
+}
+
+message KafkaPathway {
+  string producer = 1;
+  string topic = 2;
+  string group = 3;
+  string consumer = 4;
+  double produce_rate_per_sec = 5;
+  double consume_rate_per_sec = 6;
+  optional double error_rate = 7;
+}
+
+message KafkaTopologyResponse {
+  repeated KafkaProducerNode producers = 1;
+  repeated KafkaTopicNode topics = 2;
+  repeated KafkaConsumerNode consumers = 3;
+  repeated KafkaStreamEdge edges = 4;
+  repeated KafkaPathway pathways = 5;
+}
+
+message KafkaTopicRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string topic = 3;
+}
+
+message KafkaTopicThroughputRow {
+  string topic = 1;
+  double bytes_per_sec = 2;
+  double bytes_total = 3;
+  double records_per_sec = 4;
+  double records_total = 5;
+}
+
+message KafkaTopicThroughputResponse {
+  repeated KafkaTopicThroughputRow items = 1;
+}
+
+message KafkaGroupRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string group = 3;
+}
+
+message KafkaGroupPartitionsRow {
+  string consumer_group = 1;
+  double assigned_partitions = 2;
+  uint64 topic_count = 3;
+  double members = 4;
+}
+
+message KafkaGroupPartitionsResponse {
+  repeated KafkaGroupPartitionsRow items = 1;
+}
+
+message KafkaClientsResponse {
+  repeated string items = 1;
+}

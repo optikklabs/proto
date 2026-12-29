@@ -1,0 +1,138 @@
+syntax = "proto3";
+
+package optikk.query.deployments.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/deployments/v1;deploymentsv1";
+
+import "optikk/query/common/v1/common.proto";
+
+service DeploymentsService {
+  rpc ListDeployments(optikk.query.common.v1.TimeRange) returns (ListDeploymentsResponse);
+  rpc GetDeploymentComparison(DeploymentDetailRequest) returns (CompareResponse);
+  rpc GetDeploymentTraffic(DeploymentDetailRequest) returns (TrafficResponse);
+  rpc GetDeploymentErrors(DeploymentDetailRequest) returns (ErrorChangesResponse);
+  rpc GetDeploymentEndpoints(DeploymentDetailRequest) returns (DimensionDiffResponse);
+  rpc GetDeploymentDependencies(DeploymentDetailRequest) returns (DimensionDiffResponse);
+}
+
+message DeploymentDetailRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string service = 3;
+  string version = 4;
+  optional string environment = 5;
+  int32 limit = 6;
+}
+
+message Deployment {
+  string service = 1;
+  string environment = 2;
+  string version = 3;
+  optional string previous_version = 4;
+  int64 first_seen_ms = 5;
+  int64 timeline_end_ms = 6;
+  optional double traffic_share = 7;
+  uint64 request_count = 8;
+  optional double error_rate = 9;
+  optional double error_rate_delta = 10;
+  optional double p95_ms = 11;
+  optional double p95_delta_ms = 12;
+}
+
+message ListSummary {
+  int32 deployment_count = 1;
+  int32 service_count = 2;
+  int32 environment_count = 3;
+  optional int64 latest_first_seen_ms = 4;
+}
+
+message ListDeploymentsResponse {
+  repeated Deployment items = 1;
+  repeated string environments = 2;
+  ListSummary summary = 3;
+}
+
+message Window {
+  int64 current_start_ms = 1;
+  int64 current_end_ms = 2;
+  int64 baseline_start_ms = 3;
+  int64 baseline_end_ms = 4;
+}
+
+message DeploymentContext {
+  string service = 1;
+  string environment = 2;
+  string version = 3;
+  optional string baseline_version = 4;
+  int64 first_seen_ms = 5;
+  Window window = 6;
+}
+
+message MetricComparison {
+  optional double current = 1;
+  optional double baseline = 2;
+  optional double delta = 3;
+  optional double delta_percent = 4;
+}
+
+message ComparisonMetrics {
+  MetricComparison requests = 1;
+  MetricComparison errors = 2;
+  MetricComparison error_rate = 3;
+  MetricComparison p50_ms = 4;
+  MetricComparison p75_ms = 5;
+  MetricComparison p90_ms = 6;
+  MetricComparison p95_ms = 7;
+  MetricComparison p99_ms = 8;
+}
+
+message CompareResponse {
+  DeploymentContext context = 1;
+  ComparisonMetrics metrics = 2;
+}
+
+message TrafficSeries {
+  string version = 1;
+  repeated uint64 requests = 2;
+}
+
+message TrafficResponse {
+  DeploymentContext context = 1;
+  repeated int64 timestamps_ms = 2;
+  repeated TrafficSeries series = 3;
+}
+
+message ErrorChange {
+  string group_id = 1;
+  string operation = 2;
+  string exception_type = 3;
+  uint64 current_count = 4;
+  uint64 baseline_count = 5;
+}
+
+message ErrorChangesResponse {
+  DeploymentContext context = 1;
+  repeated ErrorChange new_errors = 2;
+  repeated ErrorChange resolved = 3;
+}
+
+message REDValues {
+  uint64 requests = 1;
+  uint64 errors = 2;
+  optional double error_rate = 3;
+  optional double p95_ms = 4;
+}
+
+message DimensionDiff {
+  string name = 1;
+  REDValues current = 2;
+  REDValues baseline = 3;
+  optional double request_delta = 4;
+  optional double error_rate_delta = 5;
+  optional double p95_delta_ms = 6;
+}
+
+message DimensionDiffResponse {
+  DeploymentContext context = 1;
+  repeated DimensionDiff items = 2;
+}

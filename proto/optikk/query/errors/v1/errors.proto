@@ -1,0 +1,181 @@
+syntax = "proto3";
+
+package optikk.query.errors.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/errors/v1;errorsv1";
+
+import "optikk/query/common/v1/common.proto";
+import "optikk/query/traces/v1/traces.proto";
+
+service ErrorsService {
+  rpc QueryErrorGroups(QueryErrorGroupsRequest) returns (QueryErrorGroupsResponse);
+  rpc GetErrorFacets(optikk.query.traces.v1.TraceFilters) returns (ErrorFacetsResponse);
+  rpc GetErrorOverview(optikk.query.traces.v1.TraceFilters) returns (ErrorOverviewResponse);
+  rpc GetErrorHotspot(optikk.query.common.v1.TimeRange) returns (ErrorHotspotResponse);
+  rpc GetServiceErrorRate(ServiceErrorRateRequest) returns (ServiceErrorRateResponse);
+  rpc GetErrorGroup(ErrorGroupRequest) returns (ErrorGroupDetail);
+  rpc GetErrorGroupFacets(ErrorGroupRequest) returns (ErrorGroupFacetsResponse);
+  rpc GetErrorGroupLatestOccurrence(ErrorGroupRequest) returns (ErrorLatestOccurrence);
+  rpc GetErrorGroupTimeseries(ErrorGroupRequest) returns (ErrorTimeseriesResponse);
+  rpc GetErrorGroupTraces(ErrorGroupTracesRequest) returns (ErrorGroupTracesResponse);
+}
+
+message QueryErrorGroupsRequest {
+  optikk.query.traces.v1.TraceFilters filters = 1;
+  int32 limit = 2;
+  string cursor = 3;
+}
+
+message ErrorGroup {
+  string group_id = 1;
+  string service = 2;
+  string operation = 3;
+  string status_message = 4;
+  optional uint32 http_status = 5;
+  int64 error_count = 6;
+  int64 last_occurrence_ms = 7;
+  int64 first_occurrence_ms = 8;
+  string sample_trace_id = 9;
+}
+
+message QueryErrorGroupsResponse {
+  repeated ErrorGroup results = 1;
+  optikk.query.common.v1.PageInfo page_info = 2;
+}
+
+message ErrorFacetBucket {
+  string value = 1;
+  int64 count = 2;
+}
+
+message ErrorFacetsResponse {
+  repeated ErrorFacetBucket service = 1;
+  repeated ErrorFacetBucket operation = 2;
+  repeated ErrorFacetBucket http_status = 3;
+  repeated ErrorFacetBucket exception_type = 4;
+}
+
+message ErrorOverviewSummary {
+  int64 total_errors = 1;
+  int64 active_issues = 2;
+  int64 new_issues = 3;
+  int64 services_affected = 4;
+}
+
+message ErrorTrendBucket {
+  int64 time_bucket_ms = 1;
+  int64 errors = 2;
+}
+
+message ErrorOverviewResponse {
+  ErrorOverviewSummary summary = 1;
+  repeated ErrorTrendBucket trend = 2;
+}
+
+message ErrorHotspotCell {
+  string service = 1;
+  string operation = 2;
+  string group_id = 3;
+  int64 error_count = 4;
+}
+
+message ErrorHotspotResponse {
+  repeated ErrorHotspotCell items = 1;
+}
+
+message ServiceErrorRateRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string service = 3;
+}
+
+message ServiceErrorRatePoint {
+  string service = 1;
+  int64 timestamp_ms = 2;
+  int64 request_count = 3;
+  int64 error_count = 4;
+  optional double error_rate = 5;
+  optional double avg_ms = 6;
+}
+
+message ServiceErrorRateResponse {
+  repeated ServiceErrorRatePoint items = 1;
+}
+
+message ErrorGroupRequest {
+  string group_id = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+}
+
+message ErrorGroupDetail {
+  string group_id = 1;
+  string service = 2;
+  string operation = 3;
+  optional uint32 http_status = 4;
+  int64 error_count = 5;
+  int64 last_occurrence_ms = 6;
+  int64 first_occurrence_ms = 7;
+  string exception_type = 8;
+}
+
+message ErrorFacet {
+  string name = 1;
+  int64 count = 2;
+  optional double pct = 3;
+}
+
+message ErrorFacetGroup {
+  string key = 1;
+  repeated ErrorFacet facets = 2;
+}
+
+message ErrorGroupFacetsResponse {
+  repeated ErrorFacetGroup items = 1;
+}
+
+message ErrorLatestOccurrence {
+  string trace_id = 1;
+  string span_id = 2;
+  int64 timestamp_ms = 3;
+  double duration_ms = 4;
+  string status_message = 5;
+  string stacktrace = 6;
+  string http_method = 7;
+  string http_route = 8;
+  optional uint32 http_status = 9;
+  string service_version = 10;
+  string environment = 11;
+  string pod = 12;
+  string host = 13;
+}
+
+message ErrorTimeSeriesPoint {
+  int64 timestamp_ms = 1;
+  int64 error_count = 2;
+}
+
+message ErrorTimeseriesResponse {
+  repeated ErrorTimeSeriesPoint items = 1;
+}
+
+message ErrorGroupTracesRequest {
+  string group_id = 1;
+  int64 start_ms = 2;
+  int64 end_ms = 3;
+  int32 limit = 4;
+  string cursor = 5;
+}
+
+message ErrorGroupTrace {
+  string trace_id = 1;
+  string span_id = 2;
+  int64 timestamp_ms = 3;
+  double duration_ms = 4;
+  string status = 5;
+}
+
+message ErrorGroupTracesResponse {
+  repeated ErrorGroupTrace results = 1;
+  optikk.query.common.v1.PageInfo page_info = 2;
+}

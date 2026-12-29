@@ -1,0 +1,138 @@
+syntax = "proto3";
+
+package optikk.query.auth.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/auth/v1;authv1";
+
+import "optikk/query/common/v1/common.proto";
+
+service AuthService {
+  rpc Signup(SignupRequest) returns (SignupResponse);
+  rpc VerifyEmail(VerifyEmailRequest) returns (VerifyEmailResponse);
+  rpc ForgotPassword(ForgotPasswordRequest) returns (optikk.query.common.v1.OKResponse);
+  rpc ResetPassword(ResetPasswordRequest) returns (optikk.query.common.v1.OKResponse);
+  rpc ChangePassword(ChangePasswordRequest) returns (optikk.query.common.v1.OKResponse);
+  rpc RefreshCLIToken(RefreshCLITokenRequest) returns (CLISession);
+  rpc RevokeCLIToken(RevokeCLITokenRequest) returns (optikk.query.common.v1.OKResponse);
+  rpc StartDeviceAuth(StartDeviceAuthRequest) returns (DeviceCodeResponse);
+  rpc PollDeviceToken(PollDeviceTokenRequest) returns (PollDeviceTokenResponse);
+  rpc WatchDeviceAuth(WatchDeviceAuthRequest) returns (stream WatchDeviceAuthResponse);
+  rpc ApproveDevice(ApproveDeviceRequest) returns (optikk.query.common.v1.OKResponse);
+}
+
+enum DeviceAuthStatus {
+  DEVICE_AUTH_STATUS_UNSPECIFIED = 0;
+  DEVICE_AUTH_STATUS_PENDING = 1;
+  DEVICE_AUTH_STATUS_SLOW_DOWN = 2;
+  DEVICE_AUTH_STATUS_ACCESS_DENIED = 3;
+  DEVICE_AUTH_STATUS_EXPIRED = 4;
+  DEVICE_AUTH_STATUS_COMPLETE = 5;
+}
+
+message AuthUserSummary {
+  int64 id = 1;
+  string email = 2;
+  string name = 3;
+}
+
+message AuthTenantSummary {
+  int64 id = 1;
+  string name = 2;
+  string role = 3;
+  string account_status = 4;
+  optional int64 trial_ends_at_ms = 5;
+}
+
+message CLISession {
+  AuthUserSummary user = 1;
+  AuthTenantSummary tenant = 2;
+  string access_token = 3;
+  int32 expires_in = 4;
+  string refresh_token = 5;
+  int32 refresh_expires_in = 6;
+}
+
+message SignupRequest {
+  string email = 1;
+  string password = 2;
+  string name = 3;
+  string tenant_name = 4;
+  bool accepted_terms = 5;
+}
+
+message SignupResponse {
+  AuthUserSummary user = 1;
+  AuthTenantSummary tenant = 2;
+  string access_token = 3;
+  string api_key = 4;
+  string message = 5;
+}
+
+message VerifyEmailRequest {
+  string token = 1;
+}
+
+message VerifyEmailResponse {
+  AuthUserSummary user = 1;
+  AuthTenantSummary tenant = 2;
+  string access_token = 3;
+  string api_key = 4;
+}
+
+message ForgotPasswordRequest {
+  string email = 1;
+}
+
+message ResetPasswordRequest {
+  string token = 1;
+  string password = 2;
+}
+
+message ChangePasswordRequest {
+  string current_password = 1;
+  string new_password = 2;
+}
+
+message RefreshCLITokenRequest {
+  string refresh_token = 1;
+}
+
+message RevokeCLITokenRequest {
+  string refresh_token = 1;
+}
+
+message StartDeviceAuthRequest {
+  string device_name = 1;
+}
+
+message DeviceCodeResponse {
+  string device_code = 1;
+  string user_code = 2;
+  string verification_uri = 3;
+  string verification_uri_complete = 4;
+  int32 interval = 5;
+  int32 expires_in = 6;
+}
+
+message PollDeviceTokenRequest {
+  string device_code = 1;
+}
+
+message PollDeviceTokenResponse {
+  DeviceAuthStatus status = 1;
+  CLISession session = 2;
+}
+
+message WatchDeviceAuthRequest {
+  string device_code = 1;
+}
+
+message WatchDeviceAuthResponse {
+  DeviceAuthStatus status = 1;
+  CLISession session = 2;
+  bool heartbeat = 3;
+}
+
+message ApproveDeviceRequest {
+  string user_code = 1;
+}

@@ -1,0 +1,127 @@
+syntax = "proto3";
+
+package optikk.query.ingestion.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/ingestion/v1;ingestionv1";
+
+import "optikk/query/common/v1/common.proto";
+
+service IngestionService {
+  rpc VerifyIngestion(optikk.query.common.v1.TimeRange) returns (SignalCounts);
+  rpc GetIngestionOverview(optikk.query.common.v1.TimeRange) returns (OverviewResponse);
+}
+
+message SignalCounts {
+  uint64 logs = 1;
+  uint64 spans = 2;
+  uint64 metric_datapoints = 3;
+}
+
+message SignalTotals {
+  uint64 logs = 1;
+  uint64 spans = 2;
+  uint64 metric_datapoints = 3;
+  uint64 records = 4;
+  uint64 logs_bytes = 5;
+  uint64 spans_bytes = 6;
+  uint64 metric_bytes = 7;
+  uint64 bytes = 8;
+}
+
+message TypeShare {
+  string type = 1;
+  string label = 2;
+  uint64 records = 3;
+  optional double pct = 4;
+  uint64 bytes = 5;
+  optional double bytes_pct = 6;
+}
+
+message PeakDay {
+  string date = 1;
+  uint64 records = 2;
+  uint64 bytes = 3;
+}
+
+message TopMetric {
+  string name = 1;
+  uint64 timeseries = 2;
+}
+
+message SummaryResponse {
+  SignalTotals totals = 1;
+  uint64 active_timeseries = 2;
+  TopMetric top_cardinality_metric = 3;
+  uint64 daily_average = 4;
+  uint64 daily_average_bytes = 5;
+  PeakDay peak = 6;
+  int32 days_elapsed = 7;
+  int32 days_in_month = 8;
+  uint64 commitment_records = 9;
+  uint64 commitment_bytes = 10;
+  optional double commitment_used_pct = 11;
+  optional double commitment_used_bytes_pct = 12;
+  repeated TypeShare by_type = 13;
+}
+
+message CostLine {
+  string category = 1;
+  string unit = 2;
+  double quantity = 3;
+  double rate = 4;
+  double cost = 5;
+}
+
+message CostResponse {
+  string currency = 1;
+  repeated CostLine lines = 2;
+  double current_cost = 3;
+  int32 days_elapsed = 4;
+  int32 days_in_month = 5;
+}
+
+message TimeseriesSeries {
+  string id = 1;
+  string label = 2;
+  repeated uint64 data = 3;
+  repeated uint64 byte_data = 4;
+}
+
+message TimeseriesResponse {
+  string group_by = 1;
+  repeated string dates = 2;
+  repeated TimeseriesSeries series = 3;
+}
+
+message ServiceRow {
+  string name = 1;
+  string env = 2;
+  uint64 logs = 3;
+  uint64 spans = 4;
+  uint64 timeseries = 5;
+  uint64 total = 6;
+  uint64 bytes = 7;
+  optional double pct = 8;
+  optional double bytes_pct = 9;
+  optional double delta_pct = 10;
+  repeated uint64 spark = 11;
+  repeated uint64 byte_spark = 12;
+}
+
+message ServicesResponse {
+  repeated ServiceRow services = 1;
+  int32 total_services = 2;
+  optional double top_share_pct = 3;
+  optional double top_share_bytes_pct = 4;
+}
+
+message OverviewResponse {
+  int64 receipt_start_ms = 1;
+  int64 receipt_end_ms = 2;
+  int64 prior_receipt_start_ms = 3;
+  SummaryResponse summary = 4;
+  CostResponse cost = 5;
+  TimeseriesResponse timeseries_by_type = 6;
+  TimeseriesResponse timeseries_by_service = 7;
+  ServicesResponse services = 8;
+}

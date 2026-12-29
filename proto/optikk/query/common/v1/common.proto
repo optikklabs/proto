@@ -1,0 +1,98 @@
+syntax = "proto3";
+
+package optikk.query.common.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/common/v1;commonv1";
+
+enum FilterOp {
+  FILTER_OP_UNSPECIFIED = 0;
+  FILTER_OP_EQ = 1;
+  FILTER_OP_NEQ = 2;
+  FILTER_OP_CONTAINS = 3;
+  FILTER_OP_REGEX = 4;
+  FILTER_OP_GT = 5;
+  FILTER_OP_GTE = 6;
+  FILTER_OP_LT = 7;
+  FILTER_OP_LTE = 8;
+  FILTER_OP_EXISTS = 9;
+  FILTER_OP_NOT_EXISTS = 10;
+}
+
+message TimeRange {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+}
+
+message PageInfo {
+  bool has_more = 1;
+  string next_cursor = 2;
+  int32 limit = 3;
+}
+
+message AttributeFilter {
+  string key = 1;
+  FilterOp op = 2;
+  string value = 3;
+}
+
+message SuggestRequest {
+  int64 start_ms = 1;
+  int64 end_ms = 2;
+  string field = 3;
+  string prefix = 4;
+  int32 limit = 5;
+}
+
+message Suggestion {
+  string value = 1;
+  uint64 count = 2;
+}
+
+message SuggestionsResponse {
+  repeated Suggestion items = 1;
+}
+
+message FacetBucket {
+  string value = 1;
+  uint64 count = 2;
+}
+
+message ServiceNode {
+  string name = 1;
+  int64 request_count = 2;
+  int64 error_count = 3;
+  optional double error_rate = 4;
+  double p50_ms = 5;
+  double p95_ms = 6;
+  optional double p99_ms = 7;
+  string health = 8;
+}
+
+message ServiceEdge {
+  string source = 1;
+  string target = 2;
+  int64 call_count = 3;
+  int64 error_count = 4;
+  optional double error_rate = 5;
+  double p50_ms = 6;
+  double p95_ms = 7;
+}
+
+message TopologyResponse {
+  repeated ServiceNode nodes = 1;
+  repeated ServiceEdge edges = 2;
+}
+
+message NullableDouble {
+  optional double value = 1;
+}
+
+message Empty {}
+
+message OKResponse {
+  bool ok = 1;
+}
+
+message DeletedResponse {
+  int64 deleted = 1;
+}

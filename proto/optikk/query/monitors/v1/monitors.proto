@@ -1,0 +1,231 @@
+syntax = "proto3";
+
+package optikk.query.monitors.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/monitors/v1;monitorsv1";
+
+import "optikk/query/common/v1/common.proto";
+
+service MonitorsService {
+  rpc ListMonitors(ListMonitorsRequest) returns (ListMonitorsResponse);
+  rpc GetMonitor(MonitorIDRequest) returns (Monitor);
+  rpc CreateMonitor(CreateMonitorRequest) returns (Monitor);
+  rpc UpdateMonitor(UpdateMonitorRequest) returns (Monitor);
+  rpc DeleteMonitor(MonitorIDRequest) returns (optikk.query.common.v1.DeletedResponse);
+  rpc MuteMonitor(MuteMonitorRequest) returns (optikk.query.common.v1.OKResponse);
+  rpc UnmuteMonitor(MonitorIDRequest) returns (optikk.query.common.v1.OKResponse);
+  rpc AckMonitor(MonitorIDRequest) returns (optikk.query.common.v1.OKResponse);
+  rpc TestMonitor(MonitorIDRequest) returns (MonitorTestResult);
+  rpc ListMonitorEvents(ListMonitorEventsRequest) returns (MonitorEventsResponse);
+  rpc GetMonitorSeries(MonitorWindowRequest) returns (MonitorSeriesResponse);
+  rpc GetMonitorStatusTimeline(MonitorWindowRequest) returns (StatusTimelineResponse);
+  rpc GetMonitorActivity(MonitorActivityRequest) returns (MonitorEventsResponse);
+  rpc WatchMonitorEvents(WatchMonitorEventsRequest) returns (stream WatchMonitorEventsResponse);
+}
+
+message ScopeTag {
+  string key = 1;
+  string value = 2;
+}
+
+message MonitorScope {
+  repeated ScopeTag tags = 1;
+}
+
+message MetricMonitorQuery {
+  string metric = 1;
+  string aggregation = 2;
+  int32 window_sec = 3;
+}
+
+message APMMonitorQuery {
+  string service = 1;
+  string resource = 2;
+  string track = 3;
+  int32 window_sec = 4;
+}
+
+message LogMonitorQuery {
+  string query = 1;
+  int32 window_sec = 2;
+}
+
+message MonitorQuery {
+  MetricMonitorQuery metric = 1;
+  APMMonitorQuery apm = 2;
+  LogMonitorQuery log = 3;
+}
+
+message MonitorConditions {
+  string comparator = 1;
+  optional double alert_threshold = 2;
+  optional double warn_threshold = 3;
+  optional double recovery_threshold = 4;
+  int32 no_data_after_sec = 5;
+  string no_data_as = 6;
+  optional int32 min_sample = 7;
+}
+
+message NotifyTargets {
+  repeated int64 channel_ids = 1;
+}
+
+message Monitor {
+  int64 id = 1;
+  string name = 2;
+  string type = 3;
+  string priority = 4;
+  string status = 5;
+  optional double current_value = 6;
+  MonitorScope scope = 7;
+  MonitorQuery query = 8;
+  MonitorConditions conditions = 9;
+  NotifyTargets notify = 10;
+  string message_body = 11;
+  string runbook_url = 12;
+  repeated string tags = 13;
+  int32 eval_every_sec = 14;
+  optional int32 renotify_every_sec = 15;
+  optional int64 muted_until_ms = 16;
+  bool active = 17;
+  optional int64 acked_by_user_id = 18;
+  optional int64 acked_at_ms = 19;
+  optional int64 last_evaluated_at_ms = 20;
+  optional int64 triggered_at_ms = 21;
+  int64 created_at_ms = 22;
+  optional int64 updated_at_ms = 23;
+}
+
+message StatusCounts {
+  int32 alert = 1;
+  int32 warn = 2;
+  int32 ok = 3;
+  int32 no_data = 4;
+  int32 muted = 5;
+  int32 total = 6;
+}
+
+message ListMonitorsRequest {
+  repeated string statuses = 1;
+  string type = 2;
+  string priority = 3;
+  optional bool muted = 4;
+  string search = 5;
+  int32 limit = 6;
+  string cursor = 7;
+}
+
+message ListMonitorsResponse {
+  repeated Monitor results = 1;
+  StatusCounts counts = 2;
+  optikk.query.common.v1.PageInfo page_info = 3;
+}
+
+message MonitorIDRequest {
+  int64 id = 1;
+}
+
+message MonitorSpec {
+  string name = 1;
+  string type = 2;
+  string priority = 3;
+  MonitorScope scope = 4;
+  MonitorQuery query = 5;
+  MonitorConditions conditions = 6;
+  NotifyTargets notify = 7;
+  string message_body = 8;
+  string runbook_url = 9;
+  repeated string tags = 10;
+  int32 eval_every_sec = 11;
+  optional int32 renotify_every_sec = 12;
+}
+
+message CreateMonitorRequest {
+  MonitorSpec spec = 1;
+}
+
+message UpdateMonitorRequest {
+  int64 id = 1;
+  MonitorSpec spec = 2;
+}
+
+message MuteMonitorRequest {
+  int64 id = 1;
+  int32 duration_sec = 2;
+}
+
+message MonitorWindowRequest {
+  int64 id = 1;
+  int64 window_ms = 2;
+}
+
+message MonitorTestResult {
+  optional double value = 1;
+  bool has_data = 2;
+  string would_decide_as = 3;
+  optional double threshold = 4;
+}
+
+message MonitorPoint {
+  int64 time_bucket_ms = 1;
+  double value = 2;
+}
+
+message MonitorSeriesResponse {
+  repeated MonitorPoint points = 1;
+  optional double alert_threshold = 2;
+  optional double warn_threshold = 3;
+  optional double recovery_threshold = 4;
+}
+
+message StatusBand {
+  string status = 1;
+  int64 started_at_ms = 2;
+  int64 ended_at_ms = 3;
+}
+
+message StatusTimelineResponse {
+  repeated StatusBand bands = 1;
+  int64 started_at_ms = 2;
+  int64 ended_at_ms = 3;
+}
+
+message ListMonitorEventsRequest {
+  int64 id = 1;
+  int32 limit = 2;
+}
+
+message MonitorActivityRequest {
+  int64 since_ms = 1;
+  int32 limit = 2;
+}
+
+message MonitorEvent {
+  int64 id = 1;
+  int64 monitor_id = 2;
+  string monitor_name = 3;
+  string kind = 4;
+  optional double value = 5;
+  optional double threshold = 6;
+  optional double peak_value = 7;
+  string resolved_by = 8;
+  string note = 9;
+  int64 started_at_ms = 10;
+  optional int64 ended_at_ms = 11;
+}
+
+message MonitorEventsResponse {
+  repeated MonitorEvent items = 1;
+}
+
+message WatchMonitorEventsRequest {
+  optional int64 monitor_id = 1;
+  int64 since_ms = 2;
+  int32 poll_interval_ms = 3;
+}
+
+message WatchMonitorEventsResponse {
+  MonitorEvent event = 1;
+  int64 cursor_ms = 2;
+  bool heartbeat = 3;
+}

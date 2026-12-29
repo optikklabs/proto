@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package optikk.query.users.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/users/v1;usersv1";
+
+import "optikk/query/common/v1/common.proto";
+
+service UsersService {
+  rpc ListUsers(optikk.query.common.v1.Empty) returns (ListUsersResponse);
+  rpc CreateUser(CreateUserRequest) returns (UserResponse);
+  rpc UpdateUserRole(UpdateUserRoleRequest) returns (UserResponse);
+  rpc RemoveUser(RemoveUserRequest) returns (optikk.query.common.v1.DeletedResponse);
+}
+
+message UserResponse {
+  int64 id = 1;
+  string email = 2;
+  string name = 3;
+  bool active = 4;
+  int64 created_at_ms = 5;
+  int64 tenant_id = 6;
+  string role = 7;
+}
+
+message ListUsersResponse {
+  repeated UserResponse items = 1;
+}
+
+message CreateUserRequest {
+  string email = 1;
+  string name = 2;
+  string role = 3;
+  string password = 4;
+}
+
+message UpdateUserRoleRequest {
+  int64 id = 1;
+  string role = 2;
+}
+
+message RemoveUserRequest {
+  int64 id = 1;
+}

@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+package optikk.query.notifications.v1;
+
+option go_package = "github.com/optikklabs/proto/gen/go/optikk/query/notifications/v1;notificationsv1";
+
+import "google/protobuf/struct.proto";
+import "optikk/query/common/v1/common.proto";
+
+service NotificationsService {
+  rpc ListIntegrations(optikk.query.common.v1.Empty) returns (IntegrationsResponse);
+  rpc ListChannels(optikk.query.common.v1.Empty) returns (ChannelsResponse);
+  rpc CreateChannel(CreateChannelRequest) returns (Channel);
+  rpc UpdateChannel(UpdateChannelRequest) returns (Channel);
+  rpc DeleteChannel(ResourceIDRequest) returns (optikk.query.common.v1.DeletedResponse);
+  rpc TestChannel(ResourceIDRequest) returns (TestChannelResponse);
+  rpc ListPolicies(optikk.query.common.v1.Empty) returns (PoliciesResponse);
+  rpc CreatePolicy(CreatePolicyRequest) returns (Policy);
+  rpc UpdatePolicy(UpdatePolicyRequest) returns (Policy);
+  rpc DeletePolicy(ResourceIDRequest) returns (optikk.query.common.v1.DeletedResponse);
+  rpc ListTemplates(optikk.query.common.v1.Empty) returns (TemplatesResponse);
+  rpc CreateTemplate(CreateTemplateRequest) returns (Template);
+  rpc UpdateTemplate(UpdateTemplateRequest) returns (Template);
+  rpc DeleteTemplate(ResourceIDRequest) returns (optikk.query.common.v1.DeletedResponse);
+}
+
+message ResourceIDRequest {
+  int64 id = 1;
+}
+
+message IntegrationEntry {
+  string id = 1;
+  string name = 2;
+  string desc = 3;
+  string status = 4;
+  int32 count = 5;
+  string color = 6;
+}
+
+message IntegrationsResponse {
+  repeated IntegrationEntry items = 1;
+}
+
+message Channel {
+  int64 id = 1;
+  string type = 2;
+  string name = 3;
+  google.protobuf.Struct config = 4;
+  string status = 5;
+  int32 used_by_count = 6;
+  optional int64 last_used_at_ms = 7;
+  optional int64 last_delivery_at_ms = 8;
+  string last_error_text = 9;
+  int64 created_at_ms = 10;
+}
+
+message ChannelsResponse {
+  repeated Channel items = 1;
+}
+
+message CreateChannelRequest {
+  string type = 1;
+  string name = 2;
+  google.protobuf.Struct config = 3;
+}
+
+message UpdateChannelRequest {
+  int64 id = 1;
+  string type = 2;
+  string name = 3;
+  google.protobuf.Struct config = 4;
+}
+
+message TestChannelResponse {
+  bool ok = 1;
+  string error_text = 2;
+}
+
+message Policy {
+  int64 id = 1;
+  string name = 2;
+  string match_dsl = 3;
+  google.protobuf.ListValue actions = 4;
+  int32 hits_30d = 5;
+  optional int64 last_used_at_ms = 6;
+  bool enabled = 7;
+  int32 position = 8;
+  int64 created_at_ms = 9;
+}
+
+message PoliciesResponse {
+  repeated Policy items = 1;
+}
+
+message CreatePolicyRequest {
+  string name = 1;
+  string match_dsl = 2;
+  google.protobuf.ListValue actions = 3;
+  optional bool enabled = 4;
+  optional int32 position = 5;
+}
+
+message UpdatePolicyRequest {
+  int64 id = 1;
+  string name = 2;
+  string match_dsl = 3;
+  google.protobuf.ListValue actions = 4;
+  optional bool enabled = 5;
+  optional int32 position = 6;
+}
+
+message Template {
+  int64 id = 1;
+  string name = 2;
+  string description = 3;
+  string body = 4;
+  int32 used_count = 5;
+  int64 created_at_ms = 6;
+}
+
+message TemplatesResponse {
+  repeated Template items = 1;
+}
+
+message CreateTemplateRequest {
+  string name = 1;
+  string description = 2;
+  string body = 3;
+}
+
+message UpdateTemplateRequest {
+  int64 id = 1;
+  string name = 2;
+  string description = 3;
+  string body = 4;
+}
