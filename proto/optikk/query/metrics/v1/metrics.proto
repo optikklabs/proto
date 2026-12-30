@@ -16,6 +16,7 @@ message ListMetricNamesRequest {
   int64 start_ms = 1;
   int64 end_ms = 2;
   string search = 3;
+  int32 limit = 4;
 }
 
 message MetricNameEntry {

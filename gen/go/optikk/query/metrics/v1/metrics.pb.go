@@ -27,6 +27,7 @@ type ListMetricNamesRequest struct {
 	StartMs       int64                  `protobuf:"varint,1,opt,name=start_ms,json=startMs,proto3" json:"start_ms,omitempty"`
 	EndMs         int64                  `protobuf:"varint,2,opt,name=end_ms,json=endMs,proto3" json:"end_ms,omitempty"`
 	Search        string                 `protobuf:"bytes,3,opt,name=search,proto3" json:"search,omitempty"`
+	Limit         int32                  `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -80,6 +81,13 @@ func (x *ListMetricNamesRequest) GetSearch() string {
 		return x.Search
 	}
 	return ""
+}
+
+func (x *ListMetricNamesRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
 }
 
 type MetricNameEntry struct {
@@ -754,11 +762,12 @@ var File_optikk_query_metrics_v1_metrics_proto protoreflect.FileDescriptor
 
 const file_optikk_query_metrics_v1_metrics_proto_rawDesc = "" +
 	"\n" +
-	"%optikk/query/metrics/v1/metrics.proto\x12\x17optikk.query.metrics.v1\x1a#optikk/query/common/v1/common.proto\"b\n" +
+	"%optikk/query/metrics/v1/metrics.proto\x12\x17optikk.query.metrics.v1\x1a#optikk/query/common/v1/common.proto\"x\n" +
 	"\x16ListMetricNamesRequest\x12\x19\n" +
 	"\bstart_ms\x18\x01 \x01(\x03R\astartMs\x12\x15\n" +
 	"\x06end_ms\x18\x02 \x01(\x03R\x05endMs\x12\x16\n" +
-	"\x06search\x18\x03 \x01(\tR\x06search\"\xd8\x01\n" +
+	"\x06search\x18\x03 \x01(\tR\x06search\x12\x14\n" +
+	"\x05limit\x18\x04 \x01(\x05R\x05limit\"\xd8\x01\n" +
 	"\x0fMetricNameEntry\x12\"\n" +
 	"\fincompatible\x18\x01 \x01(\bR\fincompatible\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
