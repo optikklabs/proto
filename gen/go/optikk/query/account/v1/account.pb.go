@@ -26,6 +26,7 @@ type IngestionEndpointsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Grpc          string                 `protobuf:"bytes,1,opt,name=grpc,proto3" json:"grpc,omitempty"`
 	HeaderName    string                 `protobuf:"bytes,2,opt,name=header_name,json=headerName,proto3" json:"header_name,omitempty"`
+	Http          string                 `protobuf:"bytes,3,opt,name=http,proto3" json:"http,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -70,6 +71,13 @@ func (x *IngestionEndpointsResponse) GetGrpc() string {
 func (x *IngestionEndpointsResponse) GetHeaderName() string {
 	if x != nil {
 		return x.HeaderName
+	}
+	return ""
+}
+
+func (x *IngestionEndpointsResponse) GetHttp() string {
+	if x != nil {
+		return x.Http
 	}
 	return ""
 }
@@ -162,11 +170,12 @@ var File_optikk_query_account_v1_account_proto protoreflect.FileDescriptor
 
 const file_optikk_query_account_v1_account_proto_rawDesc = "" +
 	"\n" +
-	"%optikk/query/account/v1/account.proto\x12\x17optikk.query.account.v1\x1a#optikk/query/common/v1/common.proto\"Q\n" +
+	"%optikk/query/account/v1/account.proto\x12\x17optikk.query.account.v1\x1a#optikk/query/common/v1/common.proto\"e\n" +
 	"\x1aIngestionEndpointsResponse\x12\x12\n" +
 	"\x04grpc\x18\x01 \x01(\tR\x04grpc\x12\x1f\n" +
 	"\vheader_name\x18\x02 \x01(\tR\n" +
-	"headerName\"\xaf\x01\n" +
+	"headerName\x12\x12\n" +
+	"\x04http\x18\x03 \x01(\tR\x04http\"\xaf\x01\n" +
 	"\x0eTenantResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +

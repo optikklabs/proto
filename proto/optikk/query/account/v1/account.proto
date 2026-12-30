@@ -15,6 +15,7 @@ service AccountService {
 message IngestionEndpointsResponse {
   string grpc = 1;
   string header_name = 2;
+  string http = 3;
 }
 
 message TenantResponse {
